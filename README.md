@@ -54,10 +54,10 @@ topics and the full list of attributes with example messages.
 All of this comes from one sensor on one PC in one room, with one person, between 2026-09-10
 and 2026-11-23. [What was tested](docs/tested.md) has the dates and the evidence.
 
-**Version 0.1.0 itself has not been compiled or run.** It is the program that ran there with
-its defaults made neutral: 26 lines of code changed, on a machine without a C# compiler.
-The Windows job of the CI compiles it against a stand-in for Microsoft's assembly; that job
-has not run yet either.
+**Version 0.1.0 itself has not been run on a sensor.** It is the program that ran there with
+its defaults made neutral: 26 lines of code changed. The Windows job of the CI compiles it
+with the compiler that comes with Windows, against a stand-in for Microsoft's assembly, and
+starts it without a sensor. It has not been built against Microsoft's SDK.
 
 **Works well, for one person within a few metres of the sensor**
 

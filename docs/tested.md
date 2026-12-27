@@ -7,22 +7,24 @@ suggests, and looked at a desk from behind the person sitting at it. The evidenc
 notes written during those sessions: log lines, Home Assistant states and counts taken at
 the time.
 
-- [This version has not been compiled or run](#this-version-has-not-been-compiled-or-run)
+- [This version has not been run on a sensor](#this-version-has-not-been-run-on-a-sensor)
 - [Run on the sensor](#run-on-the-sensor)
 - [Checked without a sensor](#checked-without-a-sensor)
 - [Known weak spots](#known-weak-spots)
 - [Not run at all](#not-run-at-all)
 - [Seen in the code, not changed](#seen-in-the-code-not-changed)
 
-## This version has not been compiled or run
+## This version has not been run on a sensor
 
 The program was last built and run on 2026-11-23. Version 0.1.0 differs from that build in
 26 lines of code: the defaults that described one room and one network, the identifiers
 sent to Home Assistant, and the version string ([CHANGELOG](../CHANGELOG.md) lists them).
-Those lines were changed on a machine without a C# compiler. **Version 0.1.0 as it is in
-this repository has not been compiled and has not been run on a sensor.** The Windows job in
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) compiles it against a stand-in for
-Microsoft's assembly; until that job has run, even the compile is unproven.
+**Version 0.1.0 as it is in this repository has not been run on a sensor, and has not been
+built against Microsoft's SDK.** The Windows job in
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) compiles it with the compiler that
+comes with Windows, against a stand-in for Microsoft's assembly, then starts it without a
+sensor and checks that it says so and ends. That job passed on 2026-12-27. It shows that the
+source compiles, not that the program works with a sensor.
 
 What changed in behaviour for someone using the defaults: the topics (`kinect2ha/...`), the
 unique ids and so the entities, the device name, and a room frame with no outline and no

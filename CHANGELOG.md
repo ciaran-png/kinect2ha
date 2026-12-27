@@ -31,5 +31,6 @@ In code, 26 lines differ from the build that ran: the defaults, identifiers and 
 string above, and the name of the namespace. Nothing else in the program's logic changed.
 The comments were rewritten where they described the room it ran in.
 
-Not compiled and not run: the changes were made on a machine without a C# compiler.
+Not run on a sensor. The CI compiles it on Windows against a stand-in for Microsoft's
+assembly; it has not been built against Microsoft's SDK.
 [What was tested](docs/tested.md) says what was run on the sensor, with which build.

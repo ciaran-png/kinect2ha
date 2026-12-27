@@ -209,7 +209,7 @@ def test_the_exit_codes_in_the_documents_are_the_programs() -> None:
 def test_what_is_said_plainly() -> None:
     """The statements a reader must not miss are in the README."""
     for phrase in (
-        "has not been compiled or run",
+        "has not been run on a sensor",
         "not affiliated with, endorsed by or supported by Microsoft",
         "contains none of Microsoft's files",
         "https://www.microsoft.com/en-us/download/details.aspx?id=44561",
@@ -220,5 +220,5 @@ def test_what_is_said_plainly() -> None:
         "MQTT without TLS",
     ):
         assert phrase in README, phrase
-    assert "has not been compiled and has not been run on a sensor" in TESTED
+    assert "has not been run on a sensor, and has not been\nbuilt against Microsoft's SDK" in TESTED
     assert "No successful raise is recorded" in TESTED
