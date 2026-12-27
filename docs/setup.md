@@ -77,8 +77,8 @@ The SDK's skeleton is made for people seen roughly from the front. *From the not
 
 The mount this was run on is higher and tilted down more steeply than that, and looks at a
 desk from behind the person. Most of what is listed under
-[known weak spots](tested.md#known-weak-spots) comes from that. A lower, more frontal mount
-should do better; that has not been tried.
+[known weak spots](tested.md#known-weak-spots) probably comes from that. A lower, more
+frontal mount should do better; that has not been tried.
 
 ## 4. Build
 
@@ -212,7 +212,10 @@ off: the zones are then wrong by the same amount as the positions they are compa
 
 ## 8. Start it at logon
 
-A scheduled task that runs `run.cmd` when you log on, as it was set up on the test PC:
+A scheduled task that runs `run.cmd` when you log on, as it was set up on the test PC.
+Open the command prompt and PowerShell with *Run as administrator* for this step. If Windows
+asks for a different account to do that, replace `%USERNAME%` with the user who will be
+logged on.
 
 ```cmd
 schtasks /Create /TN Kinect2Ha /TR "C:\kinect2ha\run.cmd" /SC ONLOGON /RU "%USERNAME%" /IT /RL HIGHEST /F
@@ -252,7 +255,7 @@ ids to check.
 
 ## Removing it
 
-1. End and delete the task:
+1. End and delete the task, in a command prompt run as administrator:
 
    ```cmd
    schtasks /End /TN Kinect2Ha

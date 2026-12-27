@@ -2,9 +2,10 @@
 
 Everything on hardware below comes from one Kinect v2 on one PC (Windows 11 Pro) in one
 room, with one person, between 2026-09-10 and 2026-11-23. The sensor was mounted high,
-tilted down by more than the SDK's guidance allows for, and looked at a desk from behind the
-person sitting at it. The evidence is the notes written during those sessions: log lines,
-Home Assistant states and counts taken at the time.
+tilted down more steeply than the [setup advice](setup.md#3-where-to-put-the-sensor)
+suggests, and looked at a desk from behind the person sitting at it. The evidence is the
+notes written during those sessions: log lines, Home Assistant states and counts taken at
+the time.
 
 - [This version has not been compiled or run](#this-version-has-not-been-compiled-or-run)
 - [Run on the sensor](#run-on-the-sensor)
@@ -122,7 +123,7 @@ direction only, so all heights there rested on `sensor_height_m`.
 - A sensor unplugged while the program runs.
 - A power cut or a lost network.
 - Two or more people, as a written-up test.
-- A mount inside the SDK's guidance: lower, less tilt, people seen from the front.
+- A mount as the setup advice has it: lower, less tilt, people seen from the front.
 - A night with someone in the `bed` zone after the change that keeps them from being
   dropped.
 - Any Kinect other than the one sensor, any PC other than the one PC.

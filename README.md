@@ -96,15 +96,18 @@ has not run yet either.
   their last values and stay available. The offline report covers the program stopping, not
   the sensor. See [When things stop](docs/how-it-works.md#when-things-stop).
 - A power cut or a lost network (the broker reports it after about 45 seconds, by design).
-- A mount as Microsoft's guidance has it. The one used is higher and steeper, and behind the
-  person at the desk; most of the weak spots come from that.
+- A lower, less tilted mount that sees people from the front, as
+  [Setup](docs/setup.md#3-where-to-put-the-sensor) suggests. The one used is higher and
+  steeper, and behind the person at the desk; that probably explains most of the weak spots.
 - Sending to Home Assistant over REST instead of MQTT.
 
 ## What you need
 
 - A Kinect v2: the Kinect for Xbox One sensor with a PC adapter (12 V power and USB 3.0), or
   Kinect for Windows v2.
-- A 64-bit Windows PC with a USB 3.0 port. It was run on Windows 11 Pro.
+- A 64-bit Windows PC with DirectX 11 graphics and a USB 3.0 port. Microsoft's page for the
+  SDK asks for a built-in Intel or Renesas USB 3.0 controller, so check that before buying
+  an adapter. That page names Windows 8 and 8.1; this was run on Windows 11 Pro.
 - Microsoft's **Kinect for Windows SDK 2.0**, from
   [Microsoft's download page](https://www.microsoft.com/en-us/download/details.aspx?id=44561).
   This repository contains none of Microsoft's files: no SDK installer and no
