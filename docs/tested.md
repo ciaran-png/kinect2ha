@@ -38,7 +38,7 @@ zones until you set them.
 | 2026-09-10 | A Home Assistant rule on "seated at the desk for 30 s" turned lights on, twice |
 | **2026-09-10** | **The program was killed. Seven seconds later the entities read unavailable, not zero or off. They were back within twelve seconds of the restart** |
 | 2026-09-10 | The phantom filter running: a real person was kept as a person throughout. No phantom was in view, so none was removed |
-| 2026-09-11 | Eight minutes of typing at the desk: no gesture published (before the change, 47 in the eight minutes that were reported). This version also refused real raises, see below |
+| 2026-09-11 | Eight minutes of typing at the desk: no gesture published (before the change, 47 in the eight minutes that were reported). That was the first rebuild of the rules, which also refused real raises, see below |
 | 2026-09-11 | Posture went from `seated` to `standing` when the person at the desk stood up |
 | 2026-11-23 | The build with the joint stream was swapped in after 29 minutes of running beside the old one. Home Assistant showed the entities unavailable for 3.0 seconds during the swap, then 30.0 frames a second |
 
@@ -63,8 +63,8 @@ that they "weren't super reliable", and the notes agree:
 
 - On 2026-09-11 the events file held 496 gestures for the day. Nearly all were false: a hand
   resting on a keyboard, and an arm of someone lying down.
-- The rules were rebuilt that day. Typing no longer set them off. The first rebuild then
-  refused 141 of 141 candidates in 27 minutes, a deliberate raise among them.
+- The rules were rebuilt that day. With the first rebuild, typing no longer set them off,
+  but it refused 141 of 141 candidates in 27 minutes, a deliberate raise among them.
 - After a second change a real raise passed every rule but one: the joints the rule needs
   were usable in 0.33 of the frames, and 0.50 was required. On that install
   `hand_raise_min_tracked_frac` was then set to 0.00. **No successful raise is recorded
@@ -117,6 +117,8 @@ direction only, so all heights there rested on `sensor_height_m`.
 
 - Version 0.1.0 itself, see the top of this page.
 - The REST lane (`transport = rest` or `both`) in the current version.
+- Someone typing, watched live, with the hand-raise rules as they are now.
+- A start by the logon trigger.
 - A sensor unplugged while the program runs.
 - A power cut or a lost network.
 - Two or more people, as a written-up test.

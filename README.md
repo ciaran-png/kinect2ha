@@ -68,16 +68,20 @@ has not run yet either.
 - **Unavailable when the program stops.** The program was killed, and seven seconds later
   the entities read unavailable, not zero. They were back within twelve seconds of the
   restart (2026-09-10).
-- **Starting at logon.** It was run as a scheduled task. On 2026-11-23, ten weeks after
-  the first run, it was in use and at 30 frames a second.
+- **Running as a scheduled task.** It ran as a task set to start at logon, and on
+  2026-11-23, ten weeks after the first run, it was in use at 30 frames a second. The
+  starts in the notes were made by hand; a start by a logon is not recorded.
 
 **Does not work reliably**
 
 - **Gestures.** The person who ran it says they "weren't super reliable". On one day the
   log held 496 gestures, nearly all false: a hand resting on a keyboard, an arm of someone
-  lying down. The rules were rebuilt; typing no longer sets them off, but real hand raises
-  were then refused as well, and no successful raise is recorded after the last change. No
-  swipe was ever seen. Treat the gesture entity as an experiment.
+  lying down. The rules were rebuilt twice. The first rebuild stopped the false raises from
+  typing but refused real raises too. The rules in this version were checked against typing
+  only in logged frames: 0 of 91 typing frames passed. No live check with someone typing is
+  recorded. One real raise tried live was refused by a single rule, and no successful raise
+  is recorded after the last change. No swipe was ever seen. Treat the gesture entity as an
+  experiment.
 - **Posture far from the sensor.** Head height read lower with distance, and a standing
   person across the room was reported as seated.
 - **Phantoms.** The SDK sometimes sees a skeleton in an object. A filter drops bodies that
