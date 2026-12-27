@@ -1,0 +1,108 @@
+# kinect.yaml - an example Home Assistant package for kinect2ha.
+#
+# kinect2ha announces its own entities over MQTT discovery; nothing here is needed for them
+# to exist. This file shows three things you can build on top of them:
+#
+#   1. a "seated at the desk" sensor,
+#   2. a "someone at the door" sensor,
+#   3. two rules that turn a lamp ON.
+#
+# Nothing in this file turns anything off, and nothing touches heating, cooling, covers or
+# locks. A camera that miscounts should cost a lamp that is on, not a dark room.
+#
+# TO USE IT
+#   * Put it in /config/packages/ and have this in configuration.yaml:
+#       homeassistant:
+#         packages: !include_dir_named packages
+#   * Replace light.example_desk_lamp and light.example_door_lamp with lights of your own.
+#   * Check the entity ids. Home Assistant forms them from the device name "Kinect" and the
+#     entity names, which gives the ids used below when the device had no area at the time
+#     it was added (ha_area blank in kinect2ha.conf). If yours differ, for example
+#     sensor.study_kinect_bodies, change them here or rename the entities.
+#   * The zones "desk" and "door" are the rectangles you set in kinect2ha.conf.
+#
+# WHAT THE ENTITIES OF THE PROGRAM ARE
+#   sensor.kinect_bodies                    people tracked; the whole state message is in
+#                                           its attributes (bodies_detail, zones, in_room,
+#                                           floor_ok, height_source, ...)
+#   sensor.kinect_bodies_in_room            people inside the room outline
+#   binary_sensor.kinect_hand_raised        a hand is up
+#   binary_sensor.kinect_floor_plane_locked the sensor sees the floor's direction
+#   sensor.kinect_frame_rate                frames a second
+#   event.kinect_gesture                    hand_raised, hand_raised_long, hands_up, swipes
+#
+# When the program stops, the broker reports it offline and all six become unavailable.
+# The two sensors below then become unavailable as well, not "off": "nobody is there" and
+# "I cannot tell" are different answers, and a rule should not mix them up. If the
+# sensor is unplugged while the program keeps running, the entities keep their last values;
+# see the README.
+
+template:
+  - binary_sensor:
+      # A person whose position is in the desk zone and whose head is below the seated
+      # height. The rule below waits for it to hold for half a minute.
+      - name: Kinect seated at desk
+        unique_id: kinect2ha_example_seated_at_desk
+        device_class: occupancy
+        icon: mdi:desk
+        availability: "{{ has_value('sensor.kinect_bodies') }}"
+        state: >
+          {{ (state_attr('sensor.kinect_bodies', 'bodies_detail') or [])
+             | selectattr('zone', 'eq', 'desk')
+             | selectattr('posture', 'eq', 'seated') | list | count > 0 }}
+
+      # At least one person in the door zone. The count of each zone is in the "zones"
+      # attribute: desk, bed, door, mid (in the room, in no zone) and other (outside it).
+      - name: Kinect someone at door
+        unique_id: kinect2ha_example_someone_at_door
+        device_class: occupancy
+        icon: mdi:door-open
+        availability: "{{ has_value('sensor.kinect_bodies') }}"
+        state: >
+          {{ ((state_attr('sensor.kinect_bodies', 'zones') or {}).get('door', 0) | int(0)) > 0 }}
+
+automation:
+  # Seated at the desk for thirty seconds, after sunset: the desk lamp comes on.
+  - id: kinect2ha_example_desk_lamp
+    alias: "Kinect example: seated at the desk after dark, desk lamp on"
+    description: Turns a lamp on. It never turns one off.
+    mode: single
+    triggers:
+      # from "off": coming back from unavailable (the program was restarted while someone
+      # sat there) does not count as sitting down.
+      - trigger: state
+        entity_id: binary_sensor.kinect_seated_at_desk
+        from: "off"
+        to: "on"
+        for: "00:00:30"
+    conditions:
+      - condition: state
+        entity_id: sun.sun
+        state: below_horizon
+      # Seated or standing is a height above the floor, so it needs the floor.
+      - condition: state
+        entity_id: binary_sensor.kinect_floor_plane_locked
+        state: "on"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.example_desk_lamp
+
+  # Someone steps into the door zone, after sunset: a lamp comes on.
+  - id: kinect2ha_example_door_lamp
+    alias: "Kinect example: someone at the door after dark, lamp on"
+    description: Turns a lamp on. It never turns one off.
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.kinect_someone_at_door
+        from: "off"
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: sun.sun
+        state: below_horizon
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.example_door_lamp
