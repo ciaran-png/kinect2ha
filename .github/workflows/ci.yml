@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests and audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+
+      - name: Install the test requirements
+        run: python -m pip install -r requirements_test.txt
+
+      - name: Run the tests
+        run: python -m pytest
+
+      # Without a private-values file only the generic patterns are checked:
+      # addresses, host names, home folder paths, hardware addresses.
+      - name: Run the privacy audit
+        run: python scripts/audit_no_secrets.py
+
+  compile:
+    # The program needs Microsoft's Kinect for Windows SDK 2.0, which is not in
+    # this repository and not on the runner. This job checks that the source
+    # still COMPILES, against a stand-in that declares only the types and
+    # members the program names (tests/stubs/Microsoft.Kinect.Stub.cs). It
+    # does not show that the program works with a sensor.
+    name: Compile on Windows against a stand-in
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      CSC: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Find the in-box compiler
+        shell: pwsh
+        run: |
+          if (-not (Test-Path $env:CSC)) { Write-Error "csc.exe not found at $env:CSC"; exit 1 }
+          Write-Host "compiler: $env:CSC, version $((Get-Item $env:CSC).VersionInfo.FileVersion)"
+
+      - name: Compile the stand-in for Microsoft.Kinect
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          & $env:CSC /nologo /target:library /out:build\Kinect.Stub.dll tests\stubs\Microsoft.Kinect.Stub.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Compile the program against the stand-in
+        shell: pwsh
+        run: |
+          & $env:CSC /nologo /target:exe /platform:x64 /optimize+ /out:build\Kinect2Ha.exe /r:build\Kinect.Stub.dll src\Kinect2Ha.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      # With the stand-in there is no sensor. The program reads the example
+      # config, builds its discovery messages, finds no sensor and must end
+      # with exit code 4 and nothing else.
+      - name: Start the program without a sensor
+        shell: pwsh
+        run: |
+          Copy-Item kinect2ha.conf.example build\kinect2ha.conf
+          & build\Kinect2Ha.exe build\kinect2ha.conf
+          $code = $LASTEXITCODE
+          Write-Host "exit code $code"
+          if ($code -ne 4) { Write-Error "expected exit code 4 (no sensor), got $code"; exit 1 }
+          exit 0
+
+      - name: Compile and run the self-test
+        shell: pwsh
+        run: |
+          & $env:CSC /nologo /out:build\TravelProbe.exe selftest\TravelProbe.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          & build\TravelProbe.exe
+          if ($LASTEXITCODE -ne 0) { Write-Error "the self-test failed"; exit 1 }
+
+      # build.cmd looks for the SDK's assembly under KINECTSDK20_DIR. Give it a
+      # folder that holds the stand-in under that name, so that the script
+      # itself is run. The folder exists on the runner only.
+      - name: Run build.cmd against the stand-in
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build\sdk\Assemblies | Out-Null
+          & $env:CSC /nologo /target:library /out:build\sdk\Assemblies\Microsoft.Kinect.dll tests\stubs\Microsoft.Kinect.Stub.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $env:KINECTSDK20_DIR = (Resolve-Path build\sdk).Path + "\"
+          cmd /c build.cmd
+          if ($LASTEXITCODE -ne 0) { Write-Error "build.cmd ended with $LASTEXITCODE"; exit 1 }
+          if (-not (Test-Path Kinect2Ha.exe)) { Write-Error "build.cmd wrote no Kinect2Ha.exe"; exit 1 }
+
+      # run.cmd copies the example config, starts the program and appends what
+      # it prints to logs\kinect2ha.log. Without a sensor the program says so
+      # and ends.
+      - name: Run run.cmd without a sensor
+        shell: pwsh
+        run: |
+          Copy-Item build\sdk\Assemblies\Microsoft.Kinect.dll .
+          cmd /c run.cmd
+          if (-not (Test-Path kinect2ha.conf)) { Write-Error "run.cmd did not copy the example config"; exit 1 }
+          if (-not (Test-Path logs\kinect2ha.log)) { Write-Error "run.cmd wrote no log"; exit 1 }
+          Get-Content logs\kinect2ha.log
+          if (-not (Select-String -Path logs\kinect2ha.log -SimpleMatch "no Kinect sensor" -Quiet)) {
+            Write-Error "the log does not say that there is no sensor"; exit 1
+          }
+          exit 0
