@@ -1,0 +1,16 @@
+* text=auto
+
+# Windows command files are checked out with Windows line endings everywhere.
+*.cmd text eol=crlf
+
+# The rest is kept with LF, also on Windows, so that the tests that compare
+# generated text with files on disk read the same bytes.
+*.cs text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.example text eol=lf
+*.svg text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf

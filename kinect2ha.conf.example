@@ -1,0 +1,249 @@
+# kinect2ha.conf.example - copy to kinect2ha.conf and edit. run.cmd makes the copy on its
+# first run if there is none.
+#
+# HOW THIS FILE IS READ
+#   One "key = value" per line. A line that starts with # or ; is a comment.
+#   * Do not put a comment after a value. "heartbeat_s = 10  # seconds" is not read as 10:
+#     a number that cannot be read falls back to the compiled default without a message.
+#   * A blank value ("zone_bed =") means the compiled default for text and numbers. For an
+#     on/off setting a blank value means off. On is 1, true, yes or on; anything else is off.
+#   * A key the program does not know is ignored. Keys are not case-sensitive.
+#   * The file is read once, when the program starts. Restart it after a change.
+#   * Every value below is the compiled default, so deleting a line changes nothing.
+#     Lines that start with "#   key =" show a setting that is off or left to its default.
+#
+# No password is in this file. The MQTT user name and password are one line, "user:pass", in
+# mqtt_creds.txt beside the program; the Home Assistant token for the REST lane is one line in
+# ha_token.txt. The program never prints or logs either. Limit who can read them:
+#   icacls mqtt_creds.txt /inheritance:r /grant:r "%USERNAME%:R" /grant:r "Administrators:F"
+
+# ---------------------------------------------------------------- start here
+# dry_run = true: track, print, write the events file, publish NOTHING. Leave it on until
+# the [heartbeat] lines show about 30 frames a second, then set it to false. With dry_run
+# off and no "user:pass" in mqtt_creds.txt the program refuses to start (exit code 3).
+dry_run     = true
+
+# ---------------------------------------------------------------- transport
+# mqtt | rest | both
+#
+# mqtt creates the Home Assistant entities by discovery and registers a last will: when the
+# program stops, the broker publishes "offline" and the entities become unavailable.
+# rest posts the same JSON as Home Assistant events instead. It creates no entities and has
+# no last will, and it has not been run in this version: see docs/tested.md.
+transport   = mqtt
+
+# The MQTT broker. Plain MQTT 3.1.1 over TCP, no TLS: the user name, the password and the
+# data cross your network unencrypted.
+mqtt_host   = homeassistant.local
+mqtt_port   = 1883
+
+# The file with "user:pass". A path that is not absolute is taken beside the program.
+mqtt_creds_file      = mqtt_creds.txt
+
+# The MQTT client id. The program adds a hyphen and its process id.
+mqtt_client_id       = kinect2ha
+
+# Topics are <mqtt_base>/availability, <mqtt_base>/state and <mqtt_base>/gesture.
+mqtt_base            = kinect2ha
+
+# Discovery messages go to <mqtt_discovery_prefix>/<component>/<mqtt_node_id>/<object>/config.
+# homeassistant is the prefix Home Assistant listens on unless you changed it there.
+mqtt_discovery_prefix = homeassistant
+mqtt_node_id         = kinect2ha
+
+# Seconds between pings to the broker; 10 at least. If the PC loses power or network, the
+# broker publishes "offline" only after about one and a half times this.
+mqtt_keepalive_s     = 30
+
+# The area Home Assistant suggests for the device. Leave it blank to get the entity ids that
+# examples/home-assistant/kinect.yaml uses: recent Home Assistant versions put the area name
+# into the ids of new entities. You can give the device an area in Home Assistant afterwards.
+ha_area              =
+
+# ---------------------------------------------------------------- home assistant (rest lane)
+# Only read when transport is rest or both.
+ha_url      = http://homeassistant.local:8123
+token_file  = ha_token.txt
+state_event   = kinect_state
+gesture_event = kinect_gesture
+
+# ---------------------------------------------------------------- what is published about the PC
+# Sent as "host" in every message. Left out, it is the computer's name.
+#   host_name = kinect-pc
+
+# ---------------------------------------------------------------- how often
+# A state message is sent on a change, at most once per state_min_interval_ms, and always
+# every heartbeat_s seconds. A person leaving or a hand coming down is not a change by
+# itself, so those can show up to heartbeat_s late.
+heartbeat_s           = 10
+state_min_interval_ms = 1000
+
+# ---------------------------------------------------------------- the room frame
+# Positions are metres on the floor, x and z. You say where the sensor is and which way it
+# faces; the program turns what the sensor sees into that frame.
+#
+# The simple choice, and the default: the sensor is the origin and faces yaw 180. Then
+#     z is metres in front of the sensor,
+#     x is metres to the sensor's left (the right-hand side of someone facing it).
+# docs/setup.md shows how to read x and z off the live values and draw zones from them.
+room_sensor_x       = 0.0
+room_sensor_z       = 0.0
+
+# Metres from the floor to the sensor. MEASURE YOURS. It is used whenever the sensor reports
+# the floor's direction but not its distance, and then every height (and so seated or
+# standing) depends on it.
+sensor_height_m     = 1.50
+
+# The direction the sensor faces, in degrees: 0 looks along -z, 90 along +x, 180 along +z.
+# The sensor cannot measure this and nothing checks it. If the sensor is turned, published
+# positions turn with it.
+room_sensor_yaw_deg = 180.0
+
+# Degrees the sensor is tilted DOWN. Only a fallback: when the sensor finds the floor it
+# measures its own tilt and roll, and that measurement is used.
+room_sensor_tilt_deg = 0.0
+
+# Kinect camera +X is the sensor's left. If positions come out mirrored left to right, set
+# this to false.
+camera_x_left = true
+
+# The outline of the room, "x,z;x,z;..." with three points or more. A body outside it is in
+# zone "other" and is not counted in in_room: use it when the sensor sees into another room
+# through a door. Blank: every position counts as in the room.
+room_poly =
+
+# Three zones, each a rectangle "x0,x1,z0,z1". They are checked in the order desk, bed, door
+# and the first match wins, so they may overlap. Inside the room and in none of them is
+# "mid". A blank zone is never matched.
+#
+# The three names are fixed in the program, and two of them carry a rule:
+#   desk  a seated body here needs a higher hand for a raise (desk_seated_extra_margin_m)
+#   bed   a body here is never dropped as a phantom, however still it is
+#   door  no rule of its own
+# Use them for other places if you like, keeping those two rules in mind.
+zone_desk =
+zone_bed  =
+zone_door =
+
+# A made-up example room, 4.0 m wide and 4.5 m deep, with the sensor in the middle of one
+# wall. It is the room drawn in docs/images/room-frame.svg. Your numbers come from your room.
+#   room_poly = -2.0,0.0;2.0,0.0;2.0,4.5;-2.0,4.5
+#   zone_desk = -1.9,-0.5,0.8,2.3
+#   zone_bed  = 0.3,1.9,2.4,4.4
+#   zone_door = -1.9,-0.9,3.9,4.5
+
+# A body must be in a new zone this long before the zone changes.
+zone_hold_ms = 1200
+
+# ---------------------------------------------------------------- posture
+# Head height above the floor, smoothed. At or above stand_height_m is "standing", at or
+# below seat_height_m is "seated", and between the two the last answer stays. There is no
+# "lying". Read head_m in the live values while you stand and while you sit, and put the two
+# numbers between your readings.
+stand_height_m  = 1.35
+seat_height_m   = 1.15
+
+# A new posture must hold this long before it is published.
+posture_hold_ms = 1500
+
+# ---------------------------------------------------------------- people and phantoms
+# How long a body that is no longer seen keeps its slot (b1 to b6). Short on purpose: the
+# SDK gives a body a new tracking id when it leaves and comes back.
+body_forget_ms      = 10000
+
+# The SDK sometimes finds a skeleton in an object. A body older than phantom_still_ms whose
+# head has moved less than phantom_move_m in that time, and whose hands were never tracked,
+# is a phantom: it is left out of bodies, in_room, the zones, bodies_detail and the gestures,
+# and counted in "phantoms". It is a person again as soon as it moves. Bodies in the bed zone
+# are never dropped. A new body counts as a person for its first phantom_still_ms.
+phantom_still_ms    = 20000
+phantom_move_m      = 0.15
+
+# ---------------------------------------------------------------- hand raise
+# All heights are metres above the floor. A hand is up when all four hold:
+#   1. it is above the head by hand_raise_margin_m
+#      (plus desk_seated_extra_margin_m for a seated body in the desk zone);
+#   2. it is above its own shoulder by hand_raise_above_shoulder_m;
+#   3. it climbed hand_raise_min_travel_m or more within hand_raise_travel_window_ms;
+#   4. the joints named by hand_raise_required_joints were usable for at least
+#      hand_raise_min_tracked_frac of the hold.
+# Once up, limits 1 and 2 are lower by hand_raise_geom_release_m, so a hand at the limit
+# does not flicker. A candidate that fails is written to the log as [gesture-debug] with
+# every rule it failed.
+hand_raise_margin_m         = 0.20
+hand_raise_above_shoulder_m = 0.20
+hand_raise_geom_release_m   = 0.10
+
+# 0.0 turns the climb rule off. selftest/TravelProbe.cs checks this measurement.
+hand_raise_min_travel_m     = 0.25
+hand_raise_travel_window_ms = 2000
+
+# hand        the hand joint itself must be Tracked
+# hand+elbow  hand Tracked, or hand Inferred with a Tracked elbow
+# all         hand, elbow, shoulder and head all Tracked
+hand_raise_required_joints  = hand+elbow
+
+# The share of the hold in which those joints must be usable. On the test mount (high up,
+# tilted steeply down, behind the person) a real raise reached 0.33 and was refused at 0.50;
+# the value was then set to 0.00 there. See docs/tested.md before relying on either.
+hand_raise_min_tracked_frac = 0.50
+
+# The extra margin for a seated body in the desk zone. false treats the desk like any place.
+gesture_suppress_seated_desk = true
+desk_seated_extra_margin_m   = 0.35
+
+# How long a hand must stay up: hand_raised, hand_raised_long, and hands_up for both hands.
+hand_raise_hold_ms      = 500
+hand_raise_long_hold_ms = 2000
+hands_up_hold_ms        = 1500
+
+# The shortest time between two [gesture-debug] lines for one body with the same reason.
+gesture_debug_min_interval_ms = 2000
+
+# ---------------------------------------------------------------- swipes
+# A swipe is a hand that moves swipe_min_travel_m or more left, right, up or down within
+# swipe_window_ms, strays swipe_max_cross_m at most in the other direction, is faster than
+# swipe_min_speed_ms (metres per second, despite the name) and keeps its direction in
+# swipe_monotonic_frac of its steps. Swipes are measured in the camera's own axes.
+swipe_window_ms      = 600
+swipe_min_travel_m   = 0.35
+swipe_max_cross_m    = 0.20
+swipe_min_speed_ms   = 0.80
+swipe_monotonic_frac = 0.80
+
+# Left and right are named from the side of the person facing the sensor. true swaps them.
+swipe_invert         = false
+
+# require_engage = true: a swipe counts only within engage_timeout_ms after the same body
+# raised a hand.
+require_engage      = true
+engage_timeout_ms   = 6000
+
+# The shortest time between two gestures of one body (hand_raised and hand_raised_long are
+# not held back by it), and between two swipes. Read from the code, not tried: with these
+# values a swipe that follows a published hand raise falls inside gesture_cooldown_ms and is
+# rejected, because the raise that opens the engage window also starts the cooldown, and
+# the cooldown is the longer of the two. See docs/tested.md.
+gesture_cooldown_ms = 10000
+swipe_cooldown_ms   = 1500
+
+# A gesture with a confidence below this is logged as rejected and not published.
+confidence_floor    = 0.60
+
+# ---------------------------------------------------------------- files on disk
+# The events file, events-YYYY-MM-DD.jsonl, holds every state message, every gesture and
+# every refused candidate: a record of when people were in the room and where. Nothing
+# deletes it. Left out, it goes to the folder "events" beside the program, and the heartbeat
+# file (one line, rewritten every heartbeat_s) lies beside the program too.
+#   log_dir        = C:\kinect2ha\events
+#   heartbeat_file = C:\kinect2ha\kinect2ha.heartbeat
+
+# ---------------------------------------------------------------- joint stream (off)
+# With joints_udp_host set, the program also sends the joints themselves: one UDP datagram
+# for every tracked body, every joints_udp_every-th frame, with 17 upper-body joints in room
+# coordinates, both hand states and the SDK's tracking id, to that host and port.
+# Unencrypted, and no receiver comes with this repository. It sends no images. Left out or
+# blank, no socket is opened.
+#   joints_udp_host  = 192.0.2.10
+#   joints_udp_port  = 8798
+#   joints_udp_every = 1

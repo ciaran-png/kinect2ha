@@ -1,0 +1,39 @@
+# Build output. The repository ships no binaries.
+*.exe
+*.dll
+*.pdb
+/build/
+
+# A user's own settings and passwords
+kinect2ha.conf
+mqtt_creds.txt
+ha_token.txt
+
+# What the program writes: who was in the room and when, and its log
+events/
+logs/
+*.jsonl
+*.log
+*.heartbeat
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.venv-*/
+venv/
+
+# macOS
+.DS_Store
+._*
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local notes
+.local-*
