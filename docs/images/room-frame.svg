@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 580" width="640" height="580" role="img" aria-labelledby="title desc" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title id="title">The room frame of kinect2ha, drawn for a made-up room</title>
+  <desc id="desc">A room seen from above, 4.0 metres wide and 4.5 metres deep. The sensor sits in the middle of the top wall and looks down the page. z counts metres in front of the sensor, x counts metres to the sensor's left, which is the right of the page. Three rectangles are the zones desk, bed and door. A person at x -1.2, z 1.5 is in the desk zone.</desc>
+  <rect width="640" height="580" fill="#ffffff"/>
+
+  <!-- the room: x from -2.0 to 2.0, z from 0.0 to 4.5; 100 px to the metre; x 0 is at 270 -->
+  <rect x="70" y="60" width="400" height="450" fill="#f6f8fa" stroke="#24292f" stroke-width="2"/>
+
+  <!-- zones -->
+  <rect x="80" y="140" width="140" height="150" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="90" y="160" fill="#0550ae" font-weight="600">desk</text>
+  <text x="90" y="178" fill="#0550ae" font-size="11">x -1.9 to -0.5</text>
+  <text x="90" y="193" fill="#0550ae" font-size="11">z 0.8 to 2.3</text>
+
+  <rect x="300" y="300" width="160" height="200" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+  <text x="310" y="320" fill="#116329" font-weight="600">bed</text>
+  <text x="310" y="338" fill="#116329" font-size="11">x 0.3 to 1.9</text>
+  <text x="310" y="353" fill="#116329" font-size="11">z 2.4 to 4.4</text>
+
+  <rect x="80" y="450" width="100" height="60" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+  <text x="90" y="470" fill="#7d4e00" font-weight="600">door</text>
+  <text x="90" y="487" fill="#7d4e00" font-size="11">x -1.9 to -0.9</text>
+  <text x="90" y="502" fill="#7d4e00" font-size="11">z 3.9 to 4.5</text>
+
+  <text x="235" y="420" fill="#57606a">mid</text>
+  <text x="500" y="300" fill="#57606a">other</text>
+  <text x="500" y="318" fill="#57606a" font-size="11">(outside the</text>
+  <text x="500" y="333" fill="#57606a" font-size="11">room outline)</text>
+
+  <!-- the sensor and its view -->
+  <path d="M270 60 L120 330 M270 60 L420 330" stroke="#8c959f" stroke-width="1" stroke-dasharray="5 5" fill="none"/>
+  <rect x="240" y="48" width="60" height="14" rx="3" fill="#24292f"/>
+  <text x="270" y="38" text-anchor="middle" fill="#24292f" font-weight="600">sensor at x 0, z 0, yaw 180</text>
+
+  <!-- axes -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#cf222e"/>
+    </marker>
+  </defs>
+  <line x1="270" y1="70" x2="270" y2="250" stroke="#cf222e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="278" y="245" fill="#cf222e" font-weight="600">+z: metres in front</text>
+  <line x1="270" y1="70" x2="400" y2="70" stroke="#cf222e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="330" y="90" fill="#cf222e" font-weight="600">+x: the sensor's left</text>
+
+  <!-- a person -->
+  <circle cx="150" cy="210" r="7" fill="#24292f"/>
+  <text x="128" y="236" text-anchor="middle" fill="#24292f" font-size="11">x -1.2, z 1.5</text>
+
+  <!-- scale and corners -->
+  <text x="70" y="528" fill="#57606a" font-size="11">x -2.0</text>
+  <text x="470" y="528" text-anchor="end" fill="#57606a" font-size="11">x 2.0</text>
+  <text x="478" y="66" fill="#57606a" font-size="11">z 0.0</text>
+  <text x="478" y="510" fill="#57606a" font-size="11">z 4.5</text>
+  <line x1="70" y1="548" x2="170" y2="548" stroke="#24292f" stroke-width="2"/>
+  <line x1="70" y1="543" x2="70" y2="553" stroke="#24292f" stroke-width="2"/>
+  <line x1="170" y1="543" x2="170" y2="553" stroke="#24292f" stroke-width="2"/>
+  <text x="120" y="568" text-anchor="middle" fill="#24292f" font-size="11">1 m</text>
+  <text x="630" y="568" text-anchor="end" fill="#57606a" font-size="11">A made-up room, not a real one.</text>
+</svg>
