@@ -1,0 +1,20 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# The tests are plain functions. Where a Home Assistant test plugin is installed in the
+# same environment it expects asyncio tests, so it is left out; without it this does nothing.
+addopts = "-p no:cacheprovider -p no:pytest_homeassistant"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+
+[tool.ruff.lint.per-file-ignores]
+# The text of TravelProbe.cs is kept as it is compiled, long lines and all.
+"selftest/gen_probe.py" = ["E501"]

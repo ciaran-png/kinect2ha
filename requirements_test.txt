@@ -1,0 +1,4 @@
+# What the tests need. They read the files of the repository; nothing is
+# installed for the program itself, which is built on Windows by build.cmd.
+pytest==9.2.0
+PyYAML==6.0.3
