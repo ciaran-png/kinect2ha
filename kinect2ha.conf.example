@@ -243,7 +243,7 @@ confidence_floor    = 0.60
 # for every tracked body, every joints_udp_every-th frame, with 17 upper-body joints in room
 # coordinates, both hand states and the SDK's tracking id, to that host and port.
 # Unencrypted, and no receiver comes with this repository. It sends no images. Left out or
-# blank, no socket is opened.
+# blank, no socket is opened. dry_run does not stop this stream.
 #   joints_udp_host  = 192.0.2.10
 #   joints_udp_port  = 8798
 #   joints_udp_every = 1

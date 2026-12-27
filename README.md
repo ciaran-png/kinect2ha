@@ -195,12 +195,19 @@ What the program does, from its source:
 - **One setting sends more.** With `joints_udp_host` set, the program also sends the
   positions of 17 upper-body joints of every tracked person, about 30 times a second, with
   the state of both hands and the SDK's tracking id, as unencrypted UDP to the host you
-  name. It is off unless you set it, and it is still not an image.
+  name. It is off unless you set it, and it is still not an image. `dry_run` does not stop
+  it.
 - **What it keeps on the PC**: `events\events-YYYY-MM-DD.jsonl`, with every state and
   gesture message and every gesture it refused. That is a record of when people were in the room
-  and where they were. Nothing deletes it; delete it yourself.
-- **Nobody is identified.** The program holds no faces, names or body measurements, and a
-  body's slot is forgotten ten seconds after it was last seen.
+  and where they were. Nothing deletes it; delete it yourself. `logs\kinect2ha.log`, written
+  when it is started with `run.cmd`, has the number of people every ten seconds and each
+  gesture with its position; nothing trims it. `kinect2ha.heartbeat` holds only the latest
+  counts.
+- **What stays elsewhere**: the broker keeps the last state message, and Home Assistant
+  records the entities as it does any others.
+- **Nobody is identified.** The program holds no faces or names. The head height it reports
+  for each person is close to body height when they stand, and it is in the state messages
+  and in the events file. A body's slot is forgotten ten seconds after it was last seen.
 
 Microsoft's SDK and its sensor service are separate software with terms of their own.
 

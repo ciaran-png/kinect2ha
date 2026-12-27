@@ -244,7 +244,7 @@ and `joints_udp_port`: 17 upper-body joints in room coordinates with their track
 the state of both hands, the body's slot, zone and posture, and the tracking id the SDK gave
 the body. Phantoms are sent too, marked. When nobody is tracked, one short datagram a second
 says so. The datagrams are JSON, not encrypted, and nothing in this repository receives
-them.
+them. `dry_run` does not stop the stream.
 
 ## Files it writes and exit codes
 
